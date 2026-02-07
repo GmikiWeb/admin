@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Админ-панель: Назначение задач</title>
+    <title>Админ-панель: Редактор задач команды</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -24,16 +24,15 @@
             --danger: #FF3B30;
             --danger-dark: #CC2B20;
             --success: #34C759;
+            --warning: #FF9500;
             --text: #FFFFFF;
             --text-secondary: #8E8E93;
             --radius: 12px;
-            --safe-top: env(safe-area-inset-top, 0px);
-            --safe-bottom: env(safe-area-inset-bottom, 0px);
         }
 
         html, body {
             width: 100%;
-            height: 100%;
+            min-height: 100vh;
             background: var(--bg);
             color: var(--text);
             overflow-x: hidden;
@@ -41,10 +40,10 @@
 
         /* Основной контейнер */
         .app {
-            max-width: 800px;
+            max-width: 1200px;
             margin: 0 auto;
             padding: 20px;
-            padding-bottom: 100px;
+            padding-bottom: 120px;
         }
 
         /* Шапка */
@@ -56,9 +55,9 @@
         }
 
         .header h1 {
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 800;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             color: var(--text);
             background: linear-gradient(90deg, var(--primary), #5AC8FA);
             -webkit-background-clip: text;
@@ -69,21 +68,21 @@
         .header-subtitle {
             font-size: 16px;
             color: var(--text-secondary);
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         /* Инструкция */
         .instructions {
             background: var(--surface);
             border-radius: var(--radius);
-            padding: 20px;
+            padding: 25px;
             margin-bottom: 30px;
             border-left: 4px solid var(--primary);
         }
 
         .instructions h3 {
-            font-size: 18px;
-            margin-bottom: 10px;
+            font-size: 20px;
+            margin-bottom: 15px;
             color: var(--primary);
             display: flex;
             align-items: center;
@@ -96,67 +95,120 @@
         }
 
         .instructions li {
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             color: var(--text-secondary);
-            line-height: 1.5;
+            line-height: 1.6;
         }
 
-        /* Панель выбора пользователя */
-        .user-selector {
+        .instructions code {
+            background: var(--bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--primary);
+        }
+
+        /* Таблица редактирования */
+        .editing-table {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
             margin-bottom: 30px;
+            overflow-x: auto;
         }
 
-        .selector-title {
-            font-size: 20px;
+        .table-title {
+            font-size: 22px;
             font-weight: 700;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
             color: var(--text);
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .user-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
-            margin-bottom: 20px;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
         }
 
-        .user-option {
-            background: var(--surface);
-            border: 2px solid var(--border);
-            border-radius: var(--radius);
-            padding: 15px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .user-option:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        .user-option.active {
+        th {
             background: var(--surface-light);
-            border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+            color: var(--text);
+            font-weight: 700;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Поля ввода */
+        .user-info {
+            min-width: 200px;
         }
 
         .user-name {
-            font-size: 16px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text);
-            margin-bottom: 4px;
+            margin-bottom: 5px;
+            font-size: 16px;
         }
 
         .user-role {
-            font-size: 14px;
             color: var(--text-secondary);
+            font-size: 14px;
         }
 
-        /* Форма задач */
-        .task-form {
+        .task-input {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.2s;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .task-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2);
+        }
+
+        .task-input.small {
+            min-height: 60px;
+        }
+
+        .column-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .column-label i {
+            font-size: 16px;
+        }
+
+        /* Панель управления */
+        .control-panel {
             background: var(--surface);
             border-radius: var(--radius);
             padding: 25px;
@@ -164,137 +216,27 @@
             border: 1px solid var(--border);
         }
 
-        .form-section {
-            margin-bottom: 25px;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .section-header h3 {
+        .control-title {
             font-size: 20px;
             font-weight: 700;
-            color: var(--text);
-        }
-
-        .section-header.normal i {
-            color: var(--primary);
-        }
-
-        .section-header.urgent i {
-            color: var(--danger);
-        }
-
-        .form-group {
             margin-bottom: 20px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 8px;
             color: var(--text);
-        }
-
-        .form-input, .form-textarea {
-            width: 100%;
-            padding: 15px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            color: var(--text);
-            font-size: 16px;
-            transition: border-color 0.2s;
-        }
-
-        .form-input:focus, .form-textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .form-textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        .form-help {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-top: 6px;
-        }
-
-        /* Список назначенных задач */
-        .assigned-tasks {
-            margin-bottom: 30px;
-        }
-
-        .task-list {
-            background: var(--surface);
-            border-radius: var(--radius);
-            padding: 20px;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .task-item {
-            background: var(--surface-light);
-            border-radius: var(--radius);
-            padding: 15px;
-            margin-bottom: 12px;
-            border-left: 4px solid var(--primary);
-        }
-
-        .task-item.urgent {
-            border-left-color: var(--danger);
-        }
-
-        .task-user {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text);
-            margin-bottom: 8px;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .task-content {
-            margin-left: 20px;
-        }
-
-        .task-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--text);
-            margin-bottom: 5px;
-        }
-
-        .task-desc {
-            font-size: 14px;
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
-
-        /* Кнопки */
         .button-group {
             display: flex;
             gap: 15px;
-            margin-bottom: 30px;
+            flex-wrap: wrap;
         }
 
         .btn {
-            flex: 1;
-            padding: 18px 20px;
+            padding: 15px 25px;
             border: none;
             border-radius: var(--radius);
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s;
@@ -302,6 +244,7 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
+            min-width: 200px;
         }
 
         .btn-primary {
@@ -334,31 +277,91 @@
             box-shadow: 0 6px 20px rgba(255, 59, 48, 0.3);
         }
 
-        /* Кнопка копирования кода */
-        .copy-section {
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #E68500);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 149, 0, 0.3);
+        }
+
+        /* Предпросмотр кода */
+        .code-preview {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .preview-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .code-container {
+            background: #000;
+            border-radius: var(--radius);
+            padding: 20px;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #00ff00;
+            border: 1px solid #333;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, var(--success), #2CA94F);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 199, 89, 0.3);
+        }
+
+        /* Кнопка копирования внизу */
+        .bottom-copy {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: var(--surface);
-            padding: 20px;
-            border-top: 2px solid var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 25px;
             z-index: 100;
+            text-align: center;
         }
 
-        .copy-container {
+        .copy-all-btn {
+            width: 100%;
             max-width: 800px;
             margin: 0 auto;
-        }
-
-        .copy-btn {
-            width: 100%;
             padding: 20px;
-            background: linear-gradient(135deg, #34C759, #2CA94F);
-            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
             border-radius: var(--radius);
             color: white;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 800;
             cursor: pointer;
             transition: all 0.3s;
@@ -366,14 +369,16 @@
             align-items: center;
             justify-content: center;
             gap: 15px;
+            backdrop-filter: blur(10px);
         }
 
-        .copy-btn:hover {
+        .copy-all-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
             transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(52, 199, 89, 0.4);
+            box-shadow: 0 8px 25px rgba(0, 122, 255, 0.4);
         }
 
-        .copy-btn:active {
+        .copy-all-btn:active {
             transform: translateY(0);
         }
 
@@ -399,24 +404,70 @@
             opacity: 1;
         }
 
+        .notification.error {
+            background: var(--danger);
+        }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        /* Статистика */
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
         /* Адаптивность */
         @media (max-width: 768px) {
             .app {
                 padding: 15px;
-                padding-bottom: 120px;
-            }
-            
-            .user-grid {
-                grid-template-columns: 1fr;
+                padding-bottom: 140px;
             }
             
             .button-group {
                 flex-direction: column;
             }
             
-            .copy-btn {
-                padding: 18px;
+            .btn {
+                min-width: 100%;
+            }
+            
+            table {
+                min-width: 800px;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+            
+            .copy-all-btn {
                 font-size: 18px;
+                padding: 18px;
             }
         }
     </style>
@@ -425,81 +476,130 @@
     <div class="app">
         <!-- Шапка -->
         <div class="header">
-            <h1>Админ-панель назначения задач</h1>
+            <h1>Админ-панель редактора задач</h1>
             <div class="header-subtitle">
-                Назначьте задачи всем участникам команды и получите готовый код
+                Редактируйте задачи для всех участников команды одновременно и получите готовый код
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalUsers">15</div>
+                <div class="stat-label">Участников в команде</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="normalTasksCount">0</div>
+                <div class="stat-label">Обычных задач</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="urgentTasksCount">0</div>
+                <div class="stat-label">Срочных задач</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="filledProfiles">0</div>
+                <div class="stat-label">Профилей с задачами</div>
             </div>
         </div>
 
         <!-- Инструкция -->
         <div class="instructions">
-            <h3><i class="fas fa-info-circle"></i> Как использовать:</h3>
+            <h3><i class="fas fa-info-circle"></i> Инструкция по использованию:</h3>
             <ol>
-                <li>Выберите пользователя из списка ниже</li>
-                <li>Заполните поля для обычных и срочных задач</li>
-                <li>Нажмите "Сохранить задачи" для каждого пользователя</li>
-                <li>После заполнения задач для всех участников нажмите "Копировать готовый код"</li>
-                <li>Вставьте код в основной файл сайта команды</li>
+                <li><strong>Заполните поля в таблице ниже</strong> для каждого участника команды</li>
+                <li><strong>Обычные задачи</strong> - ежедневные задания и плановые работы</li>
+                <li><strong>Срочные задачи</strong> - приоритетные задачи с высоким приоритетом</li>
+                <li><strong>Используйте кнопки управления</strong> для быстрых действий</li>
+                <li><strong>Нажмите "Обновить предпросмотр"</strong> чтобы увидеть изменения</li>
+                <li><strong>Копируйте готовый код</strong> кнопкой внизу страницы</li>
+                <li><strong>Вставьте код</strong> в основной файл сайта команды</li>
             </ol>
         </div>
 
-        <!-- Выбор пользователя -->
-        <div class="user-selector">
-            <div class="selector-title">
-                <i class="fas fa-users"></i>
-                Выберите участника команды
+        <!-- Таблица редактирования -->
+        <div class="editing-table">
+            <div class="table-title">
+                <i class="fas fa-edit"></i>
+                Редактирование задач для всех участников
             </div>
-            <div class="user-grid" id="userGrid">
-                <!-- Пользователи будут добавлены через JS -->
+            <table id="tasksTable">
+                <thead>
+                    <tr>
+                        <th>Участник</th>
+                        <th width="30%">
+                            <div class="column-label">
+                                <i class="fas fa-tasks" style="color: var(--primary);"></i>
+                                Обычные задачи
+                            </div>
+                        </th>
+                        <th width="30%">
+                            <div class="column-label">
+                                <i class="fas fa-fire" style="color: var(--danger);"></i>
+                                Срочные задачи
+                            </div>
+                        </th>
+                        <th width="20%">
+                            <div class="column-label">
+                                <i class="fas fa-tools"></i>
+                                Действия
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Данные будут добавлены через JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Панель управления -->
+        <div class="control-panel">
+            <div class="control-title">
+                <i class="fas fa-sliders-h"></i>
+                Быстрые действия
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="fillExampleTasks()">
+                    <i class="fas fa-magic"></i>
+                    Заполнить примерами
+                </button>
+                <button class="btn btn-success" onclick="saveAllTasks()">
+                    <i class="fas fa-save"></i>
+                    Сохранить все изменения
+                </button>
+                <button class="btn btn-warning" onclick="clearAllTasks()">
+                    <i class="fas fa-trash-alt"></i>
+                    Очистить все задачи
+                </button>
+                <button class="btn btn-danger" onclick="resetToDefault()">
+                    <i class="fas fa-undo"></i>
+                    Сбросить к началу
+                </button>
             </div>
         </div>
 
-        <!-- Форма задач -->
-        <div class="task-form">
-            <div id="formContainer">
-                <!-- Форма будет обновляться при выборе пользователя -->
-                <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
-                    <i class="fas fa-user-circle" style="font-size: 48px; margin-bottom: 20px;"></i>
-                    <p>Выберите пользователя из списка выше</p>
-                </div>
+        <!-- Предпросмотр кода -->
+        <div class="code-preview">
+            <div class="preview-title">
+                <span><i class="fas fa-code"></i> Предпросмотр кода</span>
+                <button class="copy-btn" onclick="updatePreview()">
+                    <i class="fas fa-sync-alt"></i>
+                    Обновить предпросмотр
+                </button>
             </div>
-        </div>
-
-        <!-- Список назначенных задач -->
-        <div class="assigned-tasks">
-            <div class="selector-title">
-                <i class="fas fa-tasks"></i>
-                Назначенные задачи
+            <div class="code-container" id="codePreview">
+                // Код появится здесь после обновления предпросмотра
+                // Нажмите кнопку "Обновить предпросмотр" выше
             </div>
-            <div class="task-list" id="taskList">
-                <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
-                    <i class="far fa-clipboard" style="font-size: 36px; margin-bottom: 15px;"></i>
-                    <p>Здесь будут отображаться назначенные задачи</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Кнопки управления -->
-        <div class="button-group">
-            <button class="btn btn-primary" onclick="saveTasks()">
-                <i class="fas fa-save"></i>
-                Сохранить задачи
-            </button>
-            <button class="btn btn-danger" onclick="clearAllTasks()">
-                <i class="fas fa-trash-alt"></i>
-                Очистить все
-            </button>
         </div>
     </div>
 
-    <!-- Кнопка копирования кода -->
-    <div class="copy-section">
-        <div class="copy-container">
-            <button class="copy-btn" onclick="copyFinalCode()">
-                <i class="fas fa-copy"></i>
-                КОПИРОВАТЬ ГОТОВЫЙ КОД
-            </button>
-        </div>
+    <!-- Кнопка копирования внизу -->
+    <div class="bottom-copy">
+        <button class="copy-all-btn" onclick="copyFinalCode()">
+            <i class="fas fa-copy"></i>
+            КОПИРОВАТЬ ПОЛНЫЙ ГОТОВЫЙ КОД
+        </button>
     </div>
 
     <!-- Уведомление -->
@@ -508,7 +608,7 @@
     </div>
 
     <script>
-        // Данные команды (совпадают с основным сайтом)
+        // Данные команды
         const teamData = [
             { id: 1, name: "neonikmanager", role: "Основатель проекта" },
             { id: 2, name: "gmiki_looser", role: "Зам тим лид" },
@@ -527,261 +627,348 @@
             { id: 15, name: "Mansh_rx", role: "Глава по бета-тестированию" }
         ];
 
+        // Примеры задач для каждой роли
+        const exampleTasks = {
+            "Основатель проекта": {
+                normal: "Планирование развития проекта и стратегии\nВстречи с инвесторами и партнерами\nКоординация работы команды",
+                urgent: "Решение критических вопросов финансирования\nСрочные переговоры с ключевыми партнерами"
+            },
+            "Зам тим лид": {
+                normal: "Распределение задач между участниками\nКонтроль выполнения работ\nПроведение ежедневных планерок",
+                urgent: "Решение конфликтов в команде\nСрочные изменения в расписании"
+            },
+            "Разработчик/Тестер": {
+                normal: "Написание и тестирование кода\nИсправление багов\nОптимизация производительности",
+                urgent: "Критические исправления в продакшене\nСрочные доработки по запросу клиента"
+            },
+            "Создатель саундреков": {
+                normal: "Создание музыкальных тем и саундтреков\nЗапись и сведение звуковых эффектов\nАранжировка композиций",
+                urgent: "Срочная запись музыки для нового трейлера\nПерезапись звука по замечаниям"
+            },
+            "3D Моделлинг": {
+                normal: "Создание 3D моделей персонажей\nРазработка окружения и объектов\nТекстурирование и риггинг",
+                urgent: "Срочное создание модели для презентации\nИсправление критических ошибок в моделях"
+            },
+            "Озвучка": {
+                normal: "Запись голосовых линий персонажей\nСведение и обработка аудио\nСинхронизация с анимацией",
+                urgent: "Срочная перезапись ключевых реплик\nЗапись дополнительного контента"
+            },
+            "Веб-разработчик": {
+                normal: "Разработка и поддержка веб-сайта\nОптимизация производительности\nИнтеграция с API",
+                urgent: "Исправление критических уязвимостей\nВосстановление работоспособности сайта"
+            },
+            "Менеджмент": {
+                normal: "Управление ресурсами проекта\nКоммуникация с заказчиками\nПланирование бюджета",
+                urgent: "Решение срочных организационных вопросов\nКритические переговоры"
+            },
+            "Сценарист": {
+                normal: "Написание сценариев и диалогов\nРазработка сюжетных линий\nСоздание лора",
+                urgent: "Срочные правки по замечаниям\nНаписание дополнительного контента"
+            },
+            "Идейный вдохновитель": {
+                normal: "Генерация идей и концепций\nКреативное планирование\nКонсультации по дизайну",
+                urgent: "Срочное решение креативных задач\nЭкспертиза ключевых решений"
+            },
+            "Бета-тестер": {
+                normal: "Тестирование функционала\nСоставление отчетов об ошибках\nПроверка юзабилити",
+                urgent: "Тестирование критических исправлений\nПроверка срочных обновлений"
+            },
+            "Технический специалист": {
+                normal: "Поддержка технической инфраструктуры\nНастройка серверов и сетей\nРезервное копирование",
+                urgent: "Ликвидация аварийных ситуаций\nСрочный ремонт оборудования"
+            },
+            "Глава по бета-тестированию": {
+                normal: "Координация работы тестировщиков\nПланирование тест-кейсов\nАнализ результатов тестирования",
+                urgent: "Организация срочного тестирования\nРешение критических проблем качества"
+            }
+        };
+
         // Хранилище задач
         let tasks = {};
-        let selectedUser = null;
 
         // Инициализация
         document.addEventListener('DOMContentLoaded', function() {
-            renderUserGrid();
-            updateTaskList();
-            
-            // Инициализируем пустые задачи для всех пользователей
+            // Инициализируем хранилище
             teamData.forEach(member => {
-                if (!tasks[member.id]) {
-                    tasks[member.id] = {
-                        normalTasks: [],
-                        urgentTasks: []
-                    };
-                }
+                tasks[member.id] = {
+                    normal: "",
+                    urgent: ""
+                };
             });
+            
+            renderTable();
+            updateStats();
         });
 
-        // Рендер сетки пользователей
-        function renderUserGrid() {
-            const container = document.getElementById('userGrid');
-            container.innerHTML = '';
+        // Рендер таблицы
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
             
             teamData.forEach(member => {
-                const userCard = document.createElement('div');
-                userCard.className = `user-option ${selectedUser === member.id ? 'active' : ''}`;
-                userCard.innerHTML = `
-                    <div class="user-name">@${member.name}</div>
-                    <div class="user-role">${member.role}</div>
+                const userTasks = tasks[member.id] || { normal: "", urgent: "" };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="user-info">
+                        <div class="user-name">@${member.name}</div>
+                        <div class="user-role">${member.role}</div>
+                    </td>
+                    <td>
+                        <textarea 
+                            class="task-input" 
+                            data-user="${member.id}" 
+                            data-type="normal"
+                            placeholder="Введите обычные задачи для @${member.name}..."
+                            oninput="updateTask(${member.id}, 'normal', this.value)"
+                        >${userTasks.normal}</textarea>
+                    </td>
+                    <td>
+                        <textarea 
+                            class="task-input" 
+                            data-user="${member.id}" 
+                            data-type="urgent"
+                            placeholder="Введите срочные задачи для @${member.name}..."
+                            oninput="updateTask(${member.id}, 'urgent', this.value)"
+                        >${userTasks.urgent}</textarea>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <button class="copy-btn" style="padding: 8px 12px; font-size: 14px;" onclick="fillExampleForUser(${member.id})">
+                                <i class="fas fa-magic"></i> Заполнить примером
+                            </button>
+                            <button class="copy-btn" style="padding: 8px 12px; font-size: 14px; background: var(--danger);" onclick="clearUserTasks(${member.id})">
+                                <i class="fas fa-trash"></i> Очистить
+                            </button>
+                        </div>
+                    </td>
                 `;
-                userCard.onclick = () => selectUser(member.id);
-                container.appendChild(userCard);
+                
+                tbody.appendChild(row);
             });
         }
 
-        // Выбор пользователя
-        function selectUser(userId) {
-            selectedUser = userId;
-            renderUserGrid();
-            renderTaskForm();
-        }
-
-        // Рендер формы задач
-        function renderTaskForm() {
-            if (!selectedUser) return;
-            
-            const member = teamData.find(m => m.id === selectedUser);
-            const userTasks = tasks[selectedUser] || { normalTasks: [], urgentTasks: [] };
-            
-            const formContainer = document.getElementById('formContainer');
-            formContainer.innerHTML = `
-                <div class="current-user-info" style="
-                    background: var(--surface-light);
-                    border-radius: var(--radius);
-                    padding: 20px;
-                    margin-bottom: 25px;
-                    text-align: center;
-                ">
-                    <div style="font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">
-                        @${member.name}
-                    </div>
-                    <div style="font-size: 16px; color: var(--text-secondary);">
-                        ${member.role}
-                    </div>
-                </div>
-                
-                <div class="form-section">
-                    <div class="section-header normal">
-                        <i class="fas fa-tasks"></i>
-                        <h3>Обычные задачи</h3>
-                    </div>
-                    
-                    <div class="task-input-group">
-                        <div class="form-group">
-                            <label class="form-label">Название задачи</label>
-                            <input type="text" class="form-input" id="normalTitle" 
-                                   placeholder="Например: Разработка нового функционала"
-                                   value="${userTasks.normalTasks.length > 0 ? userTasks.normalTasks[0].title : ''}">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Описание задачи</label>
-                            <textarea class="form-textarea" id="normalDesc" 
-                                      placeholder="Подробное описание задачи...">${userTasks.normalTasks.length > 0 ? userTasks.normalTasks[0].desc : ''}</textarea>
-                            <div class="form-help">Оставьте пустым, если нет задач</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="form-section">
-                    <div class="section-header urgent">
-                        <i class="fas fa-fire"></i>
-                        <h3>Срочные задачи</h3>
-                    </div>
-                    
-                    <div class="task-input-group">
-                        <div class="form-group">
-                            <label class="form-label">Название срочной задачи</label>
-                            <input type="text" class="form-input" id="urgentTitle" 
-                                   placeholder="Например: Критический баг в системе"
-                                   value="${userTasks.urgentTasks.length > 0 ? userTasks.urgentTasks[0].title : ''}">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Описание срочной задачи</label>
-                            <textarea class="form-textarea" id="urgentDesc" 
-                                      placeholder="Подробное описание срочной задачи...">${userTasks.urgentTasks.length > 0 ? userTasks.urgentTasks[0].desc : ''}</textarea>
-                            <div class="form-help">Оставьте пустым, если нет срочных задач</div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // Сохранение задач
-        function saveTasks() {
-            if (!selectedUser) {
-                showNotification('⚠️ Сначала выберите пользователя!', 'warning');
-                return;
+        // Обновление задачи
+        function updateTask(userId, type, value) {
+            if (!tasks[userId]) {
+                tasks[userId] = { normal: "", urgent: "" };
             }
+            tasks[userId][type] = value;
+            updateStats();
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            let normalCount = 0;
+            let urgentCount = 0;
+            let filledProfiles = 0;
             
-            const normalTitle = document.getElementById('normalTitle').value.trim();
-            const normalDesc = document.getElementById('normalDesc').value.trim();
-            const urgentTitle = document.getElementById('urgentTitle').value.trim();
-            const urgentDesc = document.getElementById('urgentDesc').value.trim();
+            Object.values(tasks).forEach(task => {
+                if (task.normal.trim()) {
+                    normalCount++;
+                    filledProfiles++;
+                }
+                if (task.urgent.trim()) {
+                    urgentCount++;
+                    if (!task.normal.trim()) filledProfiles++;
+                }
+            });
             
-            tasks[selectedUser] = {
-                normalTasks: [],
-                urgentTasks: []
+            document.getElementById('totalUsers').textContent = teamData.length;
+            document.getElementById('normalTasksCount').textContent = normalCount;
+            document.getElementById('urgentTasksCount').textContent = urgentCount;
+            document.getElementById('filledProfiles').textContent = filledProfiles;
+        }
+
+        // Заполнить примером для конкретного пользователя
+        function fillExampleForUser(userId) {
+            const member = teamData.find(m => m.id === userId);
+            const examples = exampleTasks[member.role] || { normal: "", urgent: "" };
+            
+            tasks[userId] = {
+                normal: examples.normal || "",
+                urgent: examples.urgent || ""
             };
             
-            // Добавляем обычную задачу, если есть данные
-            if (normalTitle || normalDesc) {
-                tasks[selectedUser].normalTasks.push({
-                    title: normalTitle || 'Без названия',
-                    desc: normalDesc || 'Описание отсутствует',
-                    priority: false
-                });
-            }
+            // Обновляем текстовые поля
+            document.querySelector(`textarea[data-user="${userId}"][data-type="normal"]`).value = tasks[userId].normal;
+            document.querySelector(`textarea[data-user="${userId}"][data-type="urgent"]`).value = tasks[userId].urgent;
             
-            // Добавляем срочную задачу, если есть данные
-            if (urgentTitle || urgentDesc) {
-                tasks[selectedUser].urgentTasks.push({
-                    title: urgentTitle || 'Без названия',
-                    desc: urgentDesc || 'Описание отсутствует',
-                    priority: true
-                });
-            }
-            
-            updateTaskList();
-            showNotification('✅ Задачи сохранены для выбранного пользователя!');
-            
-            // Автоскролл к следующему пользователю
-            const currentIndex = teamData.findIndex(m => m.id === selectedUser);
-            if (currentIndex < teamData.length - 1) {
-                setTimeout(() => {
-                    selectUser(teamData[currentIndex + 1].id);
-                }, 500);
-            }
+            updateStats();
+            showNotification(`✅ Примеры задач добавлены для @${member.name}`, 'success');
         }
 
-        // Обновление списка задач
-        function updateTaskList() {
-            const taskList = document.getElementById('taskList');
-            
-            // Проверяем, есть ли вообще задачи
-            let hasTasks = false;
-            Object.keys(tasks).forEach(userId => {
-                const userTasks = tasks[userId];
-                if (userTasks.normalTasks.length > 0 || userTasks.urgentTasks.length > 0) {
-                    hasTasks = true;
-                }
-            });
-            
-            if (!hasTasks) {
-                taskList.innerHTML = `
-                    <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
-                        <i class="far fa-clipboard" style="font-size: 36px; margin-bottom: 15px;"></i>
-                        <p>Здесь будут отображаться назначенные задачи</p>
-                    </div>
-                `;
+        // Заполнить все примеры
+        function fillExampleTasks() {
+            if (!confirm('Заполнить примерными задачами ВСЕХ участников? Текущие задачи будут заменены.')) {
                 return;
             }
             
-            let html = '';
-            
             teamData.forEach(member => {
-                const userTasks = tasks[member.id] || { normalTasks: [], urgentTasks: [] };
-                
-                if (userTasks.normalTasks.length === 0 && userTasks.urgentTasks.length === 0) {
-                    return; // Пропускаем пользователей без задач
-                }
-                
-                html += `
-                    <div class="task-user">
-                        <i class="fas fa-user"></i>
-                        @${member.name} (${member.role})
-                    </div>
-                `;
-                
-                // Обычные задачи
-                userTasks.normalTasks.forEach(task => {
-                    html += `
-                        <div class="task-item">
-                            <div class="task-content">
-                                <div class="task-title">📋 ${task.title}</div>
-                                <div class="task-desc">${task.desc}</div>
-                            </div>
-                        </div>
-                    `;
-                });
-                
-                // Срочные задачи
-                userTasks.urgentTasks.forEach(task => {
-                    html += `
-                        <div class="task-item urgent">
-                            <div class="task-content">
-                                <div class="task-title">🔥 ${task.title}</div>
-                                <div class="task-desc">${task.desc}</div>
-                            </div>
-                        </div>
-                    `;
-                });
+                const examples = exampleTasks[member.role] || { normal: "", urgent: "" };
+                tasks[member.id] = {
+                    normal: examples.normal || "",
+                    urgent: examples.urgent || ""
+                };
             });
             
-            taskList.innerHTML = html;
+            renderTable();
+            updateStats();
+            showNotification('✅ Все профили заполнены примерными задачами!', 'success');
         }
 
-        // Очистка всех задач
+        // Очистить задачи пользователя
+        function clearUserTasks(userId) {
+            const member = teamData.find(m => m.id === userId);
+            if (confirm(`Очистить задачи для @${member.name}?`)) {
+                tasks[userId] = { normal: "", urgent: "" };
+                
+                document.querySelector(`textarea[data-user="${userId}"][data-type="normal"]`).value = "";
+                document.querySelector(`textarea[data-user="${userId}"][data-type="urgent"]`).value = "";
+                
+                updateStats();
+                showNotification(`🗑️ Задачи для @${member.name} очищены`, 'warning');
+            }
+        }
+
+        // Сохранить все задачи
+        function saveAllTasks() {
+            // Задачи уже сохраняются в реальном времени
+            showNotification('💾 Все задачи сохранены!', 'success');
+        }
+
+        // Очистить все задачи
         function clearAllTasks() {
-            if (!confirm('Вы уверены, что хотите удалить все назначенные задачи?')) {
+            if (!confirm('Вы уверены, что хотите очистить ВСЕ задачи у ВСЕХ участников?')) {
+                return;
+            }
+            
+            teamData.forEach(member => {
+                tasks[member.id] = { normal: "", urgent: "" };
+            });
+            
+            renderTable();
+            updateStats();
+            showNotification('🗑️ Все задачи очищены!', 'warning');
+        }
+
+        // Сбросить к началу
+        function resetToDefault() {
+            if (!confirm('Сбросить всё к начальному состоянию? Все изменения будут потеряны.')) {
                 return;
             }
             
             tasks = {};
             teamData.forEach(member => {
-                tasks[member.id] = {
-                    normalTasks: [],
-                    urgentTasks: []
-                };
+                tasks[member.id] = { normal: "", urgent: "" };
             });
             
-            updateTaskList();
-            if (selectedUser) {
-                renderTaskForm();
-            }
-            showNotification('🗑️ Все задачи очищены!');
+            renderTable();
+            updateStats();
+            showNotification('🔄 Все сброшено к начальному состоянию!', 'warning');
         }
 
-        // Генерация финального кода
-        function generateFinalCode() {
-            // Основной HTML код
-            let code = `<!DOCTYPE html>
+        // Обновить предпросмотр
+        function updatePreview() {
+            const codePreview = document.getElementById('codePreview');
+            
+            // Проверяем, есть ли задачи
+            let hasTasks = false;
+            Object.values(tasks).forEach(task => {
+                if (task.normal.trim() || task.urgent.trim()) {
+                    hasTasks = true;
+                }
+            });
+            
+            if (!hasTasks) {
+                codePreview.innerHTML = `<span style="color: var(--warning);">// Нет назначенных задач</span>\n// Заполните задачи в таблице выше`;
+                showNotification('⚠️ Нет данных для предпросмотра', 'warning');
+                return;
+            }
+            
+            // Генерируем часть кода с задачами
+            let code = `// === СГЕНЕРИРОВАННЫЙ КОД С ЗАДАЧАМИ ===\n\n`;
+            
+            code += `// Данные задач для каждого пользователя\n`;
+            code += `const tasksData = {\n`;
+            
+            teamData.forEach((member, index) => {
+                const userTasks = tasks[member.id];
+                const hasNormal = userTasks.normal.trim() !== "";
+                const hasUrgent = userTasks.urgent.trim() !== "";
+                
+                if (hasNormal || hasUrgent) {
+                    code += `  ${member.id}: {\n`;
+                    code += `    normalTasks: [\n`;
+                    
+                    if (hasNormal) {
+                        userTasks.normal.trim().split('\n').forEach(line => {
+                            if (line.trim()) {
+                                code += `      { title: "${escapeString(line.trim())}", desc: "", priority: false },\n`;
+                            }
+                        });
+                    }
+                    
+                    code += `    ],\n`;
+                    code += `    urgentTasks: [\n`;
+                    
+                    if (hasUrgent) {
+                        userTasks.urgent.trim().split('\n').forEach(line => {
+                            if (line.trim()) {
+                                code += `      { title: "${escapeString(line.trim())}", desc: "", priority: true },\n`;
+                            }
+                        });
+                    }
+                    
+                    code += `    ]\n`;
+                    code += `  }${index < teamData.length - 1 ? ',' : ''}\n`;
+                }
+            });
+            
+            code += `};\n\n`;
+            code += `// === КОНЕЦ СГЕНЕРИРОВАННОГО КОДА ===\n\n`;
+            code += `// Этот код нужно вставить в основной файл вместо пустых задач\n`;
+            code += `// Вместе с функциями для отображения задач из tasksData`;
+            
+            codePreview.innerHTML = code;
+            showNotification('✅ Предпросмотр обновлен!', 'success');
+        }
+
+        // Вспомогательная функция для экранирования строк
+        function escapeString(str) {
+            return str.replace(/"/g, '\\"').replace(/\n/g, '\\n');
+        }
+
+        // Копировать полный готовый код
+        function copyFinalCode() {
+            // Проверяем, есть ли задачи
+            let hasTasks = false;
+            Object.values(tasks).forEach(task => {
+                if (task.normal.trim() || task.urgent.trim()) {
+                    hasTasks = true;
+                }
+            });
+            
+            if (!hasTasks) {
+                showNotification('⚠️ Сначала заполните задачи!', 'warning');
+                return;
+            }
+            
+            // Генерируем полный код основного сайта
+            const code = generateCompleteCode();
+            
+            // Копируем в буфер обмена
+            navigator.clipboard.writeText(code).then(() => {
+                showNotification('✅ Полный код скопирован в буфер обмена!', 'success');
+            }).catch(err => {
+                console.error('Ошибка копирования:', err);
+                showNotification('❌ Ошибка при копировании', 'error');
+            });
+        }
+
+        // Генерация полного кода сайта с задачами
+        function generateCompleteCode() {
+            return `<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -1137,7 +1324,6 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
-            margin-top: 20px;
         }
 
         .task-item {
@@ -1249,159 +1435,13 @@
         </div>
 
         <!-- Панель аккаунтов -->
-        <div class="accounts-panel" id="accountsPanel">`;
-
-            // Генерация карточек пользователей
-            teamData.forEach(member => {
-                code += `
-                    <div class="account-card" onclick="selectUser(${member.id})">
-                        <div class="account-header">
-                            <div class="account-icon">
-                                <i class="fas fa-user-secret"></i>
-                            </div>
-                            <div class="account-info">
-                                <div class="account-name">@${member.name}</div>
-                                <div class="account-role">${member.role}</div>
-                            </div>
-                        </div>
-                        <div class="current-indicator"></div>
-                    </div>`;
-            });
-
-            code += `
+        <div class="accounts-panel" id="accountsPanel">
+            <!-- Карточки аккаунтов будут сгенерированы JavaScript -->
         </div>
 
         <!-- Контейнер контента -->
-        <div class="user-content-container">`;
-
-            // Генерация контента для каждого пользователя
-            teamData.forEach(member => {
-                const userTasks = tasks[member.id] || { normalTasks: [], urgentTasks: [] };
-                const hasNormalTasks = userTasks.normalTasks.length > 0;
-                const hasUrgentTasks = userTasks.urgentTasks.length > 0;
-                
-                code += `
-            <div class="user-content" id="user-${member.id}">
-                <div class="fade-in">
-                    <!-- Информация о пользователе -->
-                    <div style="
-                        background: var(--card);
-                        border-radius: var(--radius);
-                        padding: 24px;
-                        margin-bottom: 20px;
-                        border: 1px solid var(--border);
-                        text-align: center;
-                    ">
-                        <div style="font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 8px;">
-                            @${member.name}
-                        </div>
-                        <div style="font-size: 16px; color: var(--primary); font-weight: 600;">
-                            ${member.role}
-                        </div>
-                    </div>
-                    
-                    <!-- Текущие задачи -->`;
-                
-                if (hasNormalTasks) {
-                    code += `
-                    <div class="tasks-card">
-                        <div class="tasks-card-header">
-                            <i class="fas fa-tasks"></i>
-                            <h2>Текущие задачи</h2>
-                        </div>
-                        <div class="task-list">`;
-                    
-                    userTasks.normalTasks.forEach(task => {
-                        code += `
-                            <div class="task-item">
-                                <div class="task-icon">
-                                    <i class="fas fa-tasks"></i>
-                                </div>
-                                <div class="task-content">
-                                    <div class="task-title">${task.title}</div>
-                                    <div class="task-desc">${task.desc}</div>
-                                </div>
-                            </div>`;
-                    });
-                    
-                    code += `
-                        </div>
-                    </div>`;
-                } else {
-                    code += `
-                    <div class="tasks-card">
-                        <div class="tasks-card-header">
-                            <i class="fas fa-tasks"></i>
-                            <h2>Текущие задачи</h2>
-                        </div>
-                        <div class="empty-state">
-                            <div class="empty-icon">
-                                <i class="far fa-clipboard"></i>
-                            </div>
-                            <div class="empty-title">Нет заданий</div>
-                            <div class="empty-subtitle">
-                                Для пользователя @${member.name} пока нет активных задач. 
-                                Задачи будут добавлены позже.
-                            </div>
-                        </div>
-                    </div>`;
-                }
-                
-                code += `
-                    
-                    <!-- Приоритетные задачи -->`;
-                
-                if (hasUrgentTasks) {
-                    code += `
-                    <div class="tasks-card urgent-section">
-                        <div class="tasks-card-header">
-                            <i class="fas fa-fire"></i>
-                            <h2>Приоритетные задачи</h2>
-                        </div>
-                        <div class="task-list">`;
-                    
-                    userTasks.urgentTasks.forEach(task => {
-                        code += `
-                            <div class="task-item priority">
-                                <div class="task-icon">
-                                    <i class="fas fa-fire"></i>
-                                </div>
-                                <div class="task-content">
-                                    <div class="task-title">${task.title}</div>
-                                    <div class="task-desc">${task.desc}</div>
-                                </div>
-                            </div>`;
-                    });
-                    
-                    code += `
-                        </div>
-                    </div>`;
-                } else {
-                    code += `
-                    <div class="tasks-card urgent-section">
-                        <div class="tasks-card-header">
-                            <i class="fas fa-fire"></i>
-                            <h2>Приоритетные задачи</h2>
-                        </div>
-                        <div class="empty-state">
-                            <div class="empty-icon">
-                                <i class="far fa-calendar-check"></i>
-                            </div>
-                            <div class="empty-title">Нет срочных задач</div>
-                            <div class="empty-subtitle">
-                                Все задачи идут по графику. 
-                                Срочные задачи появятся здесь, когда будут назначены.
-                            </div>
-                        </div>
-                    </div>`;
-                }
-                
-                code += `
-                </div>
-            </div>`;
-            });
-
-            code += `
+        <div class="user-content-container" id="userContentContainer">
+            <!-- Контент пользователей будет сгенерирован JavaScript -->
         </div>
     </div>
 
@@ -1410,7 +1450,7 @@
         const teamData = ${JSON.stringify(teamData, null, 4)};
 
         // Данные задач (сгенерированы через админ-панель)
-        const tasksData = ${JSON.stringify(tasks, null, 4)};
+        const tasksData = ${generateTasksData()};
 
         // Текущий выбранный пользователь
         let currentUser = 1;
@@ -1461,7 +1501,7 @@
 
         // Рендер контента пользователя
         function renderUserContent() {
-            const container = document.querySelector('.user-content-container');
+            const container = document.getElementById('userContentContainer');
             container.innerHTML = '';
             
             teamData.forEach(member => {
@@ -1508,7 +1548,7 @@
                                 </div>
                                 <div class="task-content">
                                     <div class="task-title">\${task.title}</div>
-                                    <div class="task-desc">\${task.desc}</div>
+                                    <div class="task-desc">\${task.desc || ""}</div>
                                 </div>
                             </div>\`;
                     });
@@ -1553,7 +1593,7 @@
                                 </div>
                                 <div class="task-content">
                                     <div class="task-title">\${task.title}</div>
-                                    <div class="task-desc">\${task.desc}</div>
+                                    <div class="task-desc">\${task.desc || ""}</div>
                                 </div>
                             </div>\`;
                     });
@@ -1681,58 +1721,66 @@
     </script>
 </body>
 </html>`;
-
-            return code;
         }
 
-        // Копирование кода в буфер обмена
-        function copyFinalCode() {
-            // Проверяем, есть ли хотя бы одна задача
-            let hasAnyTasks = false;
-            Object.values(tasks).forEach(userTasks => {
-                if (userTasks.normalTasks.length > 0 || userTasks.urgentTasks.length > 0) {
-                    hasAnyTasks = true;
+        // Генерация данных задач в формате JSON
+        function generateTasksData() {
+            let result = "{\n";
+            
+            teamData.forEach((member, index) => {
+                const userTasks = tasks[member.id];
+                const hasNormal = userTasks.normal.trim() !== "";
+                const hasUrgent = userTasks.urgent.trim() !== "";
+                
+                if (hasNormal || hasUrgent) {
+                    result += `  ${member.id}: {\n`;
+                    result += `    normalTasks: [\n`;
+                    
+                    if (hasNormal) {
+                        userTasks.normal.trim().split('\n').forEach(line => {
+                            if (line.trim()) {
+                                result += `      { title: "${escapeString(line.trim())}", desc: "", priority: false },\n`;
+                            }
+                        });
+                    }
+                    
+                    result += `    ],\n`;
+                    result += `    urgentTasks: [\n`;
+                    
+                    if (hasUrgent) {
+                        userTasks.urgent.trim().split('\n').forEach(line => {
+                            if (line.trim()) {
+                                result += `      { title: "${escapeString(line.trim())}", desc: "", priority: true },\n`;
+                            }
+                        });
+                    }
+                    
+                    result += `    ]\n`;
+                    result += `  }${index < teamData.length - 1 ? ',' : ''}\n`;
+                } else {
+                    result += `  ${member.id}: {\n`;
+                    result += `    normalTasks: [],\n`;
+                    result += `    urgentTasks: []\n`;
+                    result += `  }${index < teamData.length - 1 ? ',' : ''}\n`;
                 }
             });
             
-            if (!hasAnyTasks) {
-                showNotification('⚠️ Сначала назначьте хотя бы одну задачу!', 'warning');
-                return;
-            }
-            
-            const code = generateFinalCode();
-            
-            // Создаем временный textarea для копирования
-            const textarea = document.createElement('textarea');
-            textarea.value = code;
-            document.body.appendChild(textarea);
-            textarea.select();
-            
-            try {
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    showNotification('✅ Код успешно скопирован в буфер обмена!');
-                } else {
-                    showNotification('❌ Не удалось скопировать код', 'error');
-                }
-            } catch (err) {
-                showNotification('❌ Ошибка при копировании: ' + err, 'error');
-            }
-            
-            document.body.removeChild(textarea);
+            result += "}";
+            return result;
         }
 
         // Показать уведомление
         function showNotification(message, type = 'success') {
             const notification = document.getElementById('notification');
             notification.textContent = message;
+            notification.className = 'notification';
             
             if (type === 'success') {
-                notification.style.background = 'linear-gradient(135deg, #34C759, #2CA94F)';
+                notification.style.background = 'linear-gradient(135deg, var(--success), #2CA94F)';
             } else if (type === 'warning') {
-                notification.style.background = 'linear-gradient(135deg, #FF9500, #E68500)';
+                notification.style.background = 'linear-gradient(135deg, var(--warning), #E68500)';
             } else if (type === 'error') {
-                notification.style.background = 'linear-gradient(135deg, #FF3B30, #E62B20)';
+                notification.style.background = 'linear-gradient(135deg, var(--danger), var(--danger-dark))';
             }
             
             notification.classList.add('show');
